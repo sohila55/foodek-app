@@ -1,143 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:food_delivery_app/models/food_item.dart';
+import 'package:food_delivery_app/widgets/secondary_buttons/favorite_button.dart';
 
-class FoodItemWidget extends StatefulWidget {
+/////// the class contain the way should appearing the item in the home page  ////
+class FoodItemWidget extends StatelessWidget {
+  const FoodItemWidget({
+    super.key,
+    required this.foodIndex,
+    required this.onTap,
+    required this.filteredfood,
+  });
   final int foodIndex;
+  final VoidCallback onTap;
+  final List<FoodItem> filteredfood;
 
-  FoodItemWidget({super.key, required this.foodIndex}) {
-    debugPrint('Constructor FoodItemWidget Called !');
-  }
-
-  @override
-  State<FoodItemWidget> createState() {
-    debugPrint('Create State FoodItemWidget Called !');
-    return _FoodItemWidgetState();
-  }
-}
-
-class _FoodItemWidgetState extends State<FoodItemWidget>
-    with WidgetsBindingObserver {
-  _FoodItemWidgetState() {
-    debugPrint('Constructor _FavouritePageState Favorite Page Called !');
-  }
-  @override
-  initState() {
-    super.initState();
-
-    debugPrint('initState Favorite Page Called !');
-
-    /// tell the memory that listening for the state of app cycle
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  didChangeDependencies() {
-    debugPrint('didChangeDependencies Favorite Page Called !');
-    super.didChangeDependencies();
-  }
-
-  @override
-  dispose() {
-    debugPrint('dispose Favorite Page Called !');
-
-    /// remove the observer to prevent memory leaks
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  /////////////////////////////////////builtin method to knowthe state of app cycle
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    debugPrint('Current State = $state');
-  }
-
-  @override
-  void didUpdateWidget(covariant FoodItemWidget oldWidget) {
-    debugPrint('didUpdateWidget Favorite Page Called !');
-    super.didUpdateWidget(oldWidget);
-  }
-
-  bool isFav = false;
   @override
   Widget build(BuildContext context) {
-    final hieght = MediaQuery.of(context).size.height;
+    final targetedIndex = food.indexOf(filteredfood[foodIndex]);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(height: constraints.maxHeight * 0.01),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
 
-            Stack(
-              alignment: Alignment.topCenter,
+        ////// layoutbuiler is a widget that allows you to build a layout based on the available space
+        ///
+        ///The LayoutBuilder widget is a special widget in Flutter that builds its child based on the parent’s size constraints.
+        ///
+        ///  It helps you make responsive UIs — that is, designs that automatically adjust
+        ///
+        /// to different screen sizes, orientations, or containers.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            //// // return a widget tree depending on constraints
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: constraints.maxHeight * 0.01),
 
-              children: [
-                Image.asset(
-                  food[widget.foodIndex].imageUrl,
-                  height: constraints.maxHeight * 0.4,
-                  fit: BoxFit.cover,
-                ),
+              Stack(
+                alignment: Alignment.topCenter,
 
-                Align(
-                  alignment: Alignment.topRight,
+                children: [
+                  Image.asset(
+                    filteredfood[foodIndex].imageUrl,
+                    height: constraints.maxHeight * 0.4,
+                    fit: BoxFit.cover,
+                  ),
 
-                  child: Container(
-                    height: constraints.maxHeight * 0.2,
-                    width: constraints.maxWidth * 0.3,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[50],
-                      borderRadius: BorderRadius.circular(50),
+                  Align(
+                    alignment: Alignment.topRight,
+
+                    child: FavoriteButton(
+                      foodIndex: targetedIndex,
+                      height: constraints.maxHeight * 0.2,
+                      width: constraints.maxWidth * 0.3,
                     ),
-                    child: IconButton(
-                      onPressed: () {
-                        setState(() {
-                          food[widget.foodIndex] = food[widget.foodIndex]
-                              .copyWith(isFavorite: true);
-                        });
-                      },
-                      icon: Icon(
-                        //////////////// logic part for favorite ////////////////////////////////
-                        food[widget.foodIndex].isFavorite == true
-                            ? Icons.favorite
-                            : Icons.favorite_border_outlined,
-                      ),
-                      color: Theme.of(context).primaryColor,
+                  ),
+                ],
+              ),
+              SizedBox(height: constraints.maxHeight * 0.05),
+              SizedBox(
+                height: constraints.maxHeight * 0.15,
+                child: FittedBox(
+                  child: Text(
+                    filteredfood[foodIndex].name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: constraints.maxHeight * 0.05),
-            SizedBox(
-              height: constraints.maxHeight * 0.15,
-              child: FittedBox(
-                child: Text(
-                  food[widget.foodIndex].name,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+              ),
+              SizedBox(height: constraints.maxHeight * 0.05),
+              SizedBox(
+                height: constraints.maxHeight * 0.15,
+
+                //// fitted box is a widget that scales and positions its child within itself according to fit
+                child: FittedBox(
+                  child: Text(
+                    /// toStringAsFixed is a method that returns a string representation of
+                    /// the number rounded to the specified number of decimal places
+                    '\$ ${filteredfood[foodIndex].price.toStringAsFixed(1)}',
+                    style: const TextStyle(fontSize: 16),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: constraints.maxHeight * 0.05),
-            SizedBox(
-              height: constraints.maxHeight * 0.15,
-
-              child: FittedBox(
-                child: Text(
-                  '\$ ${food[widget.foodIndex].price.toStringAsFixed(1)}',
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

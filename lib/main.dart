@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:food_delivery_app/pages/bottom_navigation_bar.dart';
+import 'package:food_delivery_app/pages/food_item_details.dart';
 
 void main() {
   ///////// ti initialize the systemchrome ////////////////
@@ -21,7 +22,10 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       theme: ThemeData(colorSchemeSeed: Colors.deepOrange, useMaterial3: true),
       debugShowCheckedModeBanner: false,
-      home: CustomBottomNavigationBar(),
+      routes: {
+        '/': (context) => const CustomBottomNavigationBar(),
+        FoodItemDetails.routeName: (context) => const FoodItemDetails(),
+      },
     );
   }
 }
